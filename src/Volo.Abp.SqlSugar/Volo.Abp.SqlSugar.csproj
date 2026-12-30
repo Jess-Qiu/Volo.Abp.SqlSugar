@@ -14,7 +14,11 @@
 
   <ItemGroup>
     <!-- 打包图标：放入 nupkg 根目录并命名为 icon.png，与 common.props 中 PackageIcon 对应 -->
-    <None Include="..\..\docs\logo\volo-abp-sqlsugar-nupkg-icon-plum-512.png" Pack="true" PackagePath="icon.png" />
+    <None
+      Include="..\..\docs\logo\volo-abp-sqlsugar-nupkg-icon-plum-512.png"
+      Pack="true"
+      PackagePath="icon.png"
+    />
 
     <PackageReference Include="SqlSugarCore" />
     <PackageReference Include="Volo.Abp.Autofac" />

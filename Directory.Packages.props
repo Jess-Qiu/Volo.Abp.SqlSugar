@@ -3,14 +3,17 @@
     <!-- 启用中央包版本管理：所有 csproj 中的 PackageReference 均不写版本号，统一在本文件维护 -->
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- ABP 基础包统一版本（单一版本属性，便于一处调整） -->
-    <AbpPackageVersion>11.0.1</AbpPackageVersion>
+    <AbpPackageVersion>10.7.1</AbpPackageVersion>
   </PropertyGroup>
 
   <!-- 链式导入仓库上层中央包清单（第三方包默认继承仓库统一版本，可在下方 Update 覆盖；独立目录无上层清单时跳过） -->
   <PropertyGroup>
     <UpstreamDirectoryPackagesProps>$([MSBuild]::GetPathOfFileAbove(Directory.Packages.props, $(MSBuildThisFileDirectory)..))</UpstreamDirectoryPackagesProps>
   </PropertyGroup>
-  <Import Project="$(UpstreamDirectoryPackagesProps)" Condition="'$(UpstreamDirectoryPackagesProps)' != '' and Exists('$(UpstreamDirectoryPackagesProps)')" />
+  <Import
+    Project="$(UpstreamDirectoryPackagesProps)"
+    Condition="'$(UpstreamDirectoryPackagesProps)' != '' and Exists('$(UpstreamDirectoryPackagesProps)')"
+  />
 
   <!-- 本工作区（主库 + 测试 + 示例）所有直接 PackageReference 的版本集中在此管理 -->
   <ItemGroup>
@@ -24,7 +27,7 @@
     <!-- 第三方包：上层中央清单已定义，使用 Update 覆盖版本（避免 NU1506 重复项警告） -->
     <PackageVersion Update="SqlSugarCore" Version="5.1.4.222" />
     <PackageVersion Update="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageVersion Update="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Data.Sqlite" Version="10.0.16" />
     <PackageVersion Update="xunit" Version="2.9.3" />
     <PackageVersion Update="xunit.extensibility.execution" Version="2.9.3" />
     <PackageVersion Update="xunit.runner.visualstudio" Version="3.1.4" />
@@ -36,7 +39,7 @@
   <ItemGroup Condition="'$(UpstreamDirectoryPackagesProps)' == ''">
     <PackageVersion Include="SqlSugarCore" Version="5.1.4.222" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.extensibility.execution" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />

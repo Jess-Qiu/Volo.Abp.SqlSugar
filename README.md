@@ -19,8 +19,8 @@
 
 ## 环境要求
 
-- .NET SDK **11.0+**（目标框架 `net11.0`）
-- 依赖包版本：ABP `11.0.1`、SqlSugarCore `5.1.4.222`，全部来自公共 NuGet 源 `nuget.org`
+- .NET SDK **10.0+**（目标框架 `net10.0`）
+- 依赖包版本：ABP `10.7.1`、SqlSugarCore `5.1.4.222`，全部来自公共 NuGet 源 `nuget.org`
 
 ## 目录结构与解决方案项目
 

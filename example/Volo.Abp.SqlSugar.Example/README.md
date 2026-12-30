@@ -8,7 +8,7 @@
 dotnet run --project example/Volo.Abp.SqlSugar.Example/Volo.Abp.SqlSugar.Example.csproj
 ```
 
-- 每次运行自动删除并重建 `bin/Debug/net11.0/warehouse-demo.db`，表结构由 SqlSugar `CodeFirst.InitTables` 创建（**不涉及任何 EF Core 迁移**）。
+- 每次运行自动删除并重建 `bin/Debug/net10.0/warehouse-demo.db`，表结构由 SqlSugar `CodeFirst.InitTables` 创建（**不涉及任何 EF Core 迁移**）。
 - 运行结束后数据库文件保留，可用 Sqlite 工具打开，验证软删除行仍在库中（`Warehouses.IsDeleted = 1`）。
 
 ## 演示步骤与对应能力

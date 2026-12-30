@@ -3,11 +3,14 @@
   <PropertyGroup>
     <UpstreamDirectoryBuildProps>$([MSBuild]::GetPathOfFileAbove(Directory.Build.props, $(MSBuildThisFileDirectory)..))</UpstreamDirectoryBuildProps>
   </PropertyGroup>
-  <Import Project="$(UpstreamDirectoryBuildProps)" Condition="'$(UpstreamDirectoryBuildProps)' != '' and Exists('$(UpstreamDirectoryBuildProps)')" />
+  <Import
+    Project="$(UpstreamDirectoryBuildProps)"
+    Condition="'$(UpstreamDirectoryBuildProps)' != '' and Exists('$(UpstreamDirectoryBuildProps)')"
+  />
 
   <!-- 本解决方案全部项目的公共编译/打包配置（各 .csproj 不再重复声明） -->
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <RootNamespace />

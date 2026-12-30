@@ -405,4 +405,4 @@ FodyWeavers.xsd
 *.db-wal
 
 .workbuddy/
-docs/logo/volo-abp-sqlsugar-logo.miora
+*.miora

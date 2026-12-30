@@ -49,7 +49,7 @@
 
 建议项目：`src/Volo.Abp.SqlSugar/Volo.Abp.SqlSugar.csproj`
 
-- `TargetFramework` 与 ABP 主库一致（当前工作区为 `net11.0`）。
+- `TargetFramework` 与 ABP 主库一致（当前工作区为 `net10.0`）。
 - `ProjectReference`：`Volo.Abp.Ddd.Domain`、`Volo.Abp.Json`（Outbox/Inbox 序列化需要）。
 - `PackageReference`：`SqlSugarCore`（与 `D:/Development/repo/Orm/SqlSugar` 同版本线；若直接引用源码则引用 `Src/AspNetCore2/SqlSugar/SqlSugar.csproj`，注意其 `netstandard2.1` 与各数据库驱动包）。
 - 模块：`[DependsOn(typeof(AbpDddDomainModule))] public class AbpSqlSugarModule : AbpModule`。
@@ -137,7 +137,7 @@ UnitOfWork.CompleteAsync()
   - 自动提交（6，`Uow/SqlSugarUnitOfWorkAutoCommit_Tests.cs` + `Uow/AutoCommitDemoServices.cs`）：**全程不调用 `CompleteAsync`**，验证 `[UnitOfWork]` 正常返回自动提交、异常回滚、手动 Begin 不 Complete 的对照、嵌套 UOW 仅最外层提交、跨上下文一起提交/回滚；判断依据为独立 Sqlite 连接可见性 + 「方法返回前探针=0、返回后=1」的提交时刻证据 + `IUnitOfWorkManager.Current` 状态。
 - 由测试驱动修复的实现问题：仓储构造函数注入 `LazyServiceProvider`（ABP 约定式 DI 必需）、空串并发戳初始化、LINQ 投影后聚合执行、Outbox/Inbox 记录静态成员被误映射为列、Inbox 状态字段持久化。
 - [ ] 未覆盖：实体分布式事件自动写 Outbox 的端到端路径（Outbox/Inbox 本身已做 API 级测试）；Sqlite 以外的数据库（SqlServer/MySQL/PG/Oracle）仍需按各篇验证清单实测，尤其是共享事务赋值、`IS NULL`/接口转换表达式、批量与并发 SQL 方言。
-- 包引用：`SqlSugarCore 5.1.4.222`（与 `D:/Development/repo/Orm/SqlSugar` 同版本线），版本条目已加入仓库上层 `Directory.Packages.props` 中央包清单（`Microsoft.Data.Sqlite` 沿用清单中的 11.0.0）；可切换为 SqlSugar 源码 `ProjectReference` 以便调试。
+- 包引用：`SqlSugarCore 5.1.4.222`（与 `D:/Development/repo/Orm/SqlSugar` 同版本线），版本条目已加入仓库上层 `Directory.Packages.props` 中央包清单（`Microsoft.Data.Sqlite` 当前为 10.0.16）；可切换为 SqlSugar 源码 `ProjectReference` 以便调试。
 
 ## 7. 全局验证清单（各篇另有细化）
 
