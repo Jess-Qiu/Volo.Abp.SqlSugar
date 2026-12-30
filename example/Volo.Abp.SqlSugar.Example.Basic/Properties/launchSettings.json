@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "Volo.Abp.SqlSugar.Example.Basic": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:53083;http://localhost:53085"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.Swashbuckle" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Volo.Abp.SqlSugar\Volo.Abp.SqlSugar.csproj" />
+    <ProjectReference Include="..\Volo.Abp.SqlSugar.Example.Shared\Volo.Abp.SqlSugar.Example.Shared.csproj" />
+  </ItemGroup>
+</Project>

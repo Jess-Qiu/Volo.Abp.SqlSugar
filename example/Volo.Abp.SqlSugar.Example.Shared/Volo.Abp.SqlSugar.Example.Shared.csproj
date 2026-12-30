@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Volo.Abp.SqlSugar\Volo.Abp.SqlSugar.csproj" />
+  </ItemGroup>
+</Project>
