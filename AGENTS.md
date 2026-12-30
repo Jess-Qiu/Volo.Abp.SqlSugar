@@ -18,13 +18,14 @@
 - **测试与示例（消费方）**：通过 `ProjectReference` 引用主库源码项目；测试/界面基础设施（`Volo.Abp.TestBase`、`Volo.Abp.Swashbuckle`）与测试框架包通过 `PackageReference` 引用；示例项目间通过 `ProjectReference` 引用 `Example.Shared`。
 - 不直接复用 SqlSugar 自带的 `SugarUnitOfWork`、`SimpleClient<T>`、`ITenant`/`[Tenant]`、`IsLogic()` 逻辑删除来替代 ABP 实现，避免两套 UOW/多租户/软删除语义叠加。
 
-## 公共属性与版本继承（`Directory.Build.props`）
+## 公共属性与版本继承（`Directory.Build.props` / `common.props`）
 
-公共编译、打包与版本属性统一放在根目录 `Directory.Build.props`，各 `.csproj` 不重复声明：
+公共编译与打包属性放在根目录 `Directory.Build.props`；项目版本号与 NuGet 包元数据集中放在根目录 `common.props`，由可打包项目的 `.csproj` 通过 `<Import Project="..\..\common.props" />` 引入（各 `.csproj` 不重复声明）：
 
-- 公共编译项：`TargetFramework=net11.0`、`LangVersion=latest`、`Nullable=enable`、空 `RootNamespace`、`NoWarn=$(NoWarn);CS1591`。
-- 打包默认：`<IsPackable>false</IsPackable>`，仅主库在自己的 `.csproj` 中显式 `<IsPackable>true</IsPackable>` 覆写。
-- 版本统一来源：`VersionPrefix`（当前 `1.0.0`）+ `VersionSuffix` → `Version` → `AssemblyVersion` / `FileVersion` / `InformationalVersion` / `PackageVersion`（属性），派生为四段 `1.0.0.0`。各 `.csproj` 不声明任何版本属性。
+- 公共编译项：`TargetFramework=net11.0`、`LangVersion=latest`、`Nullable=enable`、空 `RootNamespace`、`NoWarn=$(NoWarn);CS1591`（在 `Directory.Build.props`）。
+- 打包默认：`<IsPackable>false</IsPackable>`（在 `Directory.Build.props`），仅主库在自己的 `.csproj` 中显式 `<IsPackable>true</IsPackable>` 覆写并导入 `common.props`。
+- 版本统一来源（在 `common.props`）：`VersionPrefix`（当前 `1.0.0`）+ `VersionSuffix` → `Version` → `AssemblyVersion` / `FileVersion` / `InformationalVersion` / `PackageVersion`（属性），派生为四段 `1.0.0.0`。各 `.csproj` 不声明任何版本属性。
+- NuGet 包元数据（在 `common.props`）：`Authors`、`Company`、`Copyright`、`Description`、`PackageTags`、`RepositoryUrl`、`RepositoryType`、`PackageLicenseExpression`、`PackageIcon`（包内图标路径，需由对应 `.csproj` 用 `<None ... Pack="true" PackagePath="..." />` 打入包内）；各 `.csproj` 如需覆盖，在 `<Import>` 之后声明同名属性即可。
 - 各 `.csproj` 只保留差异属性：
   - 主库：`IsPackable=true`、`WarningsAsErrors`（Nullable）、`AssemblyName`、`PackageId`、`GenerateDocumentationFile`；
   - 测试：`GenerateRuntimeConfigurationFiles=true` 及追加 `NoWarn`（`$(NoWarn);CS0436`）；

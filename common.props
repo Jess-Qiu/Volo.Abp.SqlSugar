@@ -1,0 +1,25 @@
+<Project>
+  <!-- NuGet 包元数据与项目版本统一管理（由可打包项目的 .csproj 显式 Import 引用） -->
+  <PropertyGroup>
+    <!-- 项目自身版本：唯一版本来源，各 .csproj 不再声明版本属性 -->
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <VersionSuffix></VersionSuffix>
+    <Version>$(VersionPrefix)$(VersionSuffix)</Version>
+    <AssemblyVersion>$(VersionPrefix).0</AssemblyVersion>
+    <FileVersion>$(VersionPrefix).0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <PackageVersion>$(Version)</PackageVersion>
+
+    <!-- NuGet 包元数据（MSBuild/NuGet 标准属性名） -->
+    <Authors>JessQ</Authors>
+    <Company>JessQ</Company>
+    <Copyright>Copyright © 2026 JessQ</Copyright>
+    <Description>基于 SqlSugar ORM 的 ABP Framework（Volo.Abp）DDD 领域抽象适配层，提供工作单元、仓储、软删除、多租户、审计与领域事件支持。</Description>
+    <PackageTags>abp;sqlsugar;orm;ddd;repository;unit-of-work</PackageTags>
+    <RepositoryUrl>https://gitee.com/jessqiu/volo-abp-sqlsugar</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- 包内图标文件名（需由各可打包 .csproj 将对应图片 Pack 到包根目录） -->
+    <PackageIcon>icon.png</PackageIcon>
+  </PropertyGroup>
+</Project>

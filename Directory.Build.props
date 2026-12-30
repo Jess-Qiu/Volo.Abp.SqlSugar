@@ -1,6 +1,9 @@
 <Project>
-  <!-- 链式继承仓库上层 Directory.Build.props（保留 IsTestProject 判定、coverlet.collector 引用等原有配置） -->
-  <Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Build.props, $(MSBuildThisFileDirectory)..))" />
+  <!-- 链式继承仓库上层 Directory.Build.props（保留 IsTestProject 判定、coverlet.collector 引用等原有配置；独立存放无上层文件时跳过） -->
+  <PropertyGroup>
+    <UpstreamDirectoryBuildProps>$([MSBuild]::GetPathOfFileAbove(Directory.Build.props, $(MSBuildThisFileDirectory)..))</UpstreamDirectoryBuildProps>
+  </PropertyGroup>
+  <Import Project="$(UpstreamDirectoryBuildProps)" Condition="'$(UpstreamDirectoryBuildProps)' != '' and Exists('$(UpstreamDirectoryBuildProps)')" />
 
   <!-- 本解决方案全部项目的公共编译/打包配置（各 .csproj 不再重复声明） -->
   <PropertyGroup>
@@ -13,14 +16,5 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!-- 统一版本管理（版本来源唯一，各 .csproj 不声明版本属性） -->
-  <PropertyGroup>
-    <VersionPrefix>1.0.0</VersionPrefix>
-    <VersionSuffix></VersionSuffix>
-    <Version>$(VersionPrefix)$(VersionSuffix)</Version>
-    <AssemblyVersion>$(VersionPrefix).0</AssemblyVersion>
-    <FileVersion>$(VersionPrefix).0</FileVersion>
-    <InformationalVersion>$(Version)</InformationalVersion>
-    <PackageVersion>$(Version)</PackageVersion>
-  </PropertyGroup>
+  <!-- 项目版本与 NuGet 包元数据统一由根目录 common.props 管理，并由可打包项目的 .csproj 导入 -->
 </Project>
