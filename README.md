@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo/volo-abp-sqlsugar-lockup-dark.svg" alt="Volo.Abp.SqlSugar" width="560" />
+</p>
+
 # Volo.Abp.SqlSugar
 
 基于 **SqlSugar ORM** 的 **ABP Framework（Volo.Abp）DDD 领域抽象适配层**。在不修改 ABP 与 SqlSugar 源码的前提下，把 ABP 的工作单元、仓储、软删除、多租户、审计与领域事件体系对接到 SqlSugar，使应用服务、领域服务可以像使用 `Volo.Abp.EntityFrameworkCore` 一样使用 `IRepository<TEntity, TKey>`、`[UnitOfWork]`、`IDataFilter`、`ICurrentTenant` 等抽象。
@@ -23,7 +27,8 @@
 ```text
 Volo.Abp.SqlSugar/
 ├─ Volo.Abp.SqlSugar.slnx                     # 解决方案文件（支持 VS / Rider / dotnet CLI）
-├─ Directory.Build.props                     # 公共编译、打包与版本属性
+├─ Directory.Build.props                     # 公共编译与打包默认属性
+├─ common.props                              # 项目版本号与 NuGet 包元数据（主库 .csproj 导入）
 ├─ Directory.Packages.props                  # NuGet 中央包版本管理（CPM）
 ├─ docs/                                     # 各能力设计与落地文档
 ├─ src/
