@@ -1,79 +1,57 @@
-# Volo.Abp.SqlSugar 独立解决方案（统一包版本管理）
+# Volo.Abp.SqlSugar
 
-解决方案文件：`Volo.Abp.SqlSugar.slnx`（可被 Visual Studio / Rider / `dotnet` CLI 独立打开与构建）。
+基于 **SqlSugar ORM** 的 **ABP Framework（Volo.Abp）DDD 领域抽象适配层**。在不修改 ABP 与 SqlSugar 源码的前提下，把 ABP 的工作单元、仓储、软删除、多租户、审计与领域事件体系对接到 SqlSugar，使应用服务、领域服务可以像使用 `Volo.Abp.EntityFrameworkCore` 一样使用 `IRepository<TEntity, TKey>`、`[UnitOfWork]`、`IDataFilter`、`ICurrentTenant` 等抽象。
 
-## 引用结构（当前约定）
+## 主要特性
 
-- **主库 `src/Volo.Abp.SqlSugar`**：通过 `PackageReference` 引用公共 NuGet 包（`SqlSugarCore`、`Volo.Abp.Autofac`、`Volo.Abp.Ddd.Domain`、`Volo.Abp.Json`），**不使用项目引用**。
-- **消费方（测试与示例）**：通过 `ProjectReference` 引用主库源码项目；测试/界面基础设施（`Volo.Abp.TestBase`、`Volo.Abp.Swashbuckle`）与测试框架包通过 `PackageReference` 引用；示例间通过 `ProjectReference` 引用 `Example.Shared`。
+- **工作单元（UOW）与事务**：`SqlSugarClient` 纳入 ABP UOW 管理，同一 UOW 内复用上下文与共享事务；写操作即时执行 SQL，一致性由事务提交/回滚保证。支持细节见 [docs/01-unit-of-work.md](docs/01-unit-of-work.md)。
+- **仓储与受限 LINQ**：完整实现 `IRepository<TEntity, TKey>` 契约，提供 `ISugarQueryable` 到 `IQueryable` 的白名单适配器与异步查询提供器（`IAsyncQueryableProvider`）。见 [docs/02-repository.md](docs/02-repository.md)。
+- **软删除与数据过滤**：支持 `ISoftDelete` 查询过滤、`DeleteAsync` 删除改更新、`DeleteDirectAsync` 物理删除及 `IDataFilter.Disable<T>()` 作用域控制。见 [docs/03-soft-delete.md](docs/03-soft-delete.md)。
+- **多租户**：支持 `IMultiTenant` 查询隔离及基于连接串解析的多租户数据库路由。见 [docs/04-multi-tenancy.md](docs/04-multi-tenancy.md)。
+- **审计与乐观并发**：自动赋值审计字段与 GUID 主键，基于 `ConcurrencyStamp` 的乐观并发校验（冲突抛 `AbpDbConcurrencyException`）。见 [docs/05-auditing.md](docs/05-auditing.md)。
+- **领域事件与事件盒（Outbox/Inbox）**：实体变更事件、聚合根领域事件的收集与 UOW 提交前延迟发布，以及基于 SqlSugar 表持久化的 Outbox / Inbox。见 [docs/06-domain-events.md](docs/06-domain-events.md)。
 
-## 公共属性与版本统一继承（`Directory.Build.props`）
+> 设计蓝图、与 EF Core 实现的能力对照及已知边界（如白名单 LINQ、不支持显式加载导航属性等）详见 [docs/README.md](docs/README.md)。
 
-`Directory.Build.props` 集中管理全部项目的公共 `<PropertyGroup>` 项：
+## 环境要求
 
-- 公共编译项：`TargetFramework=net11.0`、`LangVersion=latest`、`Nullable=enable`、`RootNamespace`（空）、`NoWarn=$(NoWarn);CS1591`；
-- 打包默认：`<IsPackable>false</IsPackable>`（仅主库在自己的 `.csproj` 中显式 `<IsPackable>true</IsPackable>` 覆写）。
+- .NET SDK **11.0+**（目标框架 `net11.0`）
+- 依赖包版本：ABP `11.0.1`、SqlSugarCore `5.1.4.222`，全部来自公共 NuGet 源 `nuget.org`
 
-精简后各 `.csproj` 仅保留差异属性：
-- **主库**：`IsPackable=true`、`WarningsAsErrors`、`AssemblyName`、`PackageId`、`GenerateDocumentationFile`；
-- **测试**：`GenerateRuntimeConfigurationFiles=true` 与追加 `NoWarn`（`$(NoWarn);CS0436`）；
-- **控制台示例**：仅 `OutputType=Exe`；
-- **Basic / Full / Shared**：`<PropertyGroup>` 已整体移除（全部继承自 `Build.props`）。
-
-## 项目自身版本统一管理（`Directory.Build.props`）
-
-解决方案及各子项目的**项目自身版本**全部集中在 `Directory.Build.props` 中管理（唯一版本来源），各 `.csproj` 中不再声明任何版本属性：
-
-- `<VersionPrefix>1.0.0</VersionPrefix>` / `<VersionSuffix></VersionSuffix>`：版本前缀与后缀。
-- `<Version>$(VersionPrefix)$(VersionSuffix)</Version>`：版本号。
-- `<AssemblyVersion>` / `<FileVersion>`：派生为四段 `1.0.0.0`。
-- `<InformationalVersion>`：信息版本（SDK 按原默认行为附加源码修订哈希）。
-- `<PackageVersion>`（属性）：项目打包版本，与 `$(Version)` 一致（保持现有 `1.0.0` 打包行为）。
-- 链式导入上层 `Directory.Build.props`，保留仓库原有的 `IsTestProject` 判定与 `coverlet.collector` 引用配置，继承关系完整。
-
-> 注意区分：NuGet **依赖包的版本项** `<PackageVersion Include/Update="包名" Version="..."/>` 由中央包版本管理（CPM）规范约束，**必须**保留在 `Directory.Packages.props` 中（移到 `Directory.Build.props` 会导致 NU1010 还原失败）。上述 `<PackageVersion>` 只是项目打包版本属性。
-
-## NuGet 依赖包版本统一管理
-
-所有直接 `PackageReference` 的 **版本号统一集中在** `Directory.Packages.props` 中维护，各 `.csproj` 内一律不写 `Version`（启用 `<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>`）。
-
-- `<AbpPackageVersion>11.0.1</AbpPackageVersion>` 属性统一驱动 5 个 ABP 基础包（`Autofac`、`Ddd.Domain`、`Json`、`Swashbuckle`、`TestBase`），调整 ABP 版本只需改这一处属性。
-- `SqlSugarCore`（`5.1.4.222`）及测试包（`Microsoft.NET.Test.Sdk`、`xunit`、`Shouldly` 等）在同一文件中用 `<PackageVersion Update="..." Version="..."/>` 集中列出/覆盖（`Volo.Abp.*` 使用 `Include`，第三方包使用 `Update`，避免与上层清单产生 NU1506 重复项警告）。
-- 链式导入仓库上层中央包清单（`GetPathOfFileAbove`），未列出的其它第三方传递包继续继承仓库统一版本。
-- **所有包均来自公共源 `nuget.org`**，不再使用本地 `nuget-feed` 私有源。
-
-## 目录结构
+## 目录结构与解决方案项目
 
 ```text
 Volo.Abp.SqlSugar/
-├─ Volo.Abp.SqlSugar.slnx                     # 独立解决方案
-├─ Directory.Packages.props                  # 中央包版本统一管理文件
+├─ Volo.Abp.SqlSugar.slnx                     # 解决方案文件（支持 VS / Rider / dotnet CLI）
+├─ Directory.Build.props                     # 公共编译、打包与版本属性
+├─ Directory.Packages.props                  # NuGet 中央包版本管理（CPM）
+├─ docs/                                     # 各能力设计与落地文档
 ├─ src/
-│  └─ Volo.Abp.SqlSugar/                     # 主库（PackageReference 引用 ABP 包）
+│  └─ Volo.Abp.SqlSugar/                     # 主库（NuGet 包：Volo.Abp.SqlSugar）
 ├─ test/
-│  └─ Volo.Abp.SqlSugar.Tests/               # Sqlite 集成测试（42 用例）
+│  └─ Volo.Abp.SqlSugar.Tests/               # 基于 xUnit + Shouldly + Sqlite 的集成测试
 └─ example/
    ├─ Volo.Abp.SqlSugar.Example.Shared/      # 示例共享实体与应用服务
    ├─ Volo.Abp.SqlSugar.Example/             # 控制台示例
-   ├─ Volo.Abp.SqlSugar.Example.Basic/       # Web + Swagger（端口 5101）
-   └─ Volo.Abp.SqlSugar.Example.Full/        # Web + Swagger 完整版（端口 5102）
+   ├─ Volo.Abp.SqlSugar.Example.Basic/       # Web + Swagger 基础示例（端口 5101）
+   └─ Volo.Abp.SqlSugar.Example.Full/        # Web + Swagger 完整示例（端口 5102，含多租户/事件盒）
 ```
 
-## 解决方案包含的项目
-
-- `src/Volo.Abp.SqlSugar/Volo.Abp.SqlSugar.csproj`
-- `test/Volo.Abp.SqlSugar.Tests/Volo.Abp.SqlSugar.Tests.csproj`
-- `example/Volo.Abp.SqlSugar.Example.Shared/Volo.Abp.SqlSugar.Example.Shared.csproj`
-- `example/Volo.Abp.SqlSugar.Example/Volo.Abp.SqlSugar.Example.csproj`
-- `example/Volo.Abp.SqlSugar.Example.Basic/Volo.Abp.SqlSugar.Example.Basic.csproj`
-- `example/Volo.Abp.SqlSugar.Example.Full/Volo.Abp.SqlSugar.Example.Full.csproj`
-
-## 构建与运行
+## 构建、测试与运行
 
 ```bash
+# 构建解决方案
 dotnet build Volo.Abp.SqlSugar.slnx
+
+# 运行集成测试
 dotnet test test/Volo.Abp.SqlSugar.Tests/Volo.Abp.SqlSugar.Tests.csproj
+
+# 运行示例
 dotnet run --project example/Volo.Abp.SqlSugar.Example/Volo.Abp.SqlSugar.Example.csproj
 dotnet run --project example/Volo.Abp.SqlSugar.Example.Basic/Volo.Abp.SqlSugar.Example.Basic.csproj
 dotnet run --project example/Volo.Abp.SqlSugar.Example.Full/Volo.Abp.SqlSugar.Example.Full.csproj
 ```
+
+## 开发约定
+
+引用结构、公共属性与版本继承、NuGet 中央包版本管理及提交规范等约定，统一维护在 [AGENTS.md](AGENTS.md) 中。
