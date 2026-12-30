@@ -1,5 +1,4 @@
-```powershell
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $root = (Get-Location).ProviderPath
 $targetNames = @('bin', 'obj')
 
@@ -55,4 +54,3 @@ foreach ($path in $toDelete) {
         Write-Warning "删除失败（可能存在文件占用、只读属性或权限限制）：$path（$($_.Exception.Message)）"
     }
 }
-```
