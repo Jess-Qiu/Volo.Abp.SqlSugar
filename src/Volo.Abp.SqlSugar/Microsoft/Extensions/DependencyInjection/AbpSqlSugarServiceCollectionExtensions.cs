@@ -13,13 +13,17 @@ using Volo.Abp.SqlSugar.DependencyInjection;
 namespace Microsoft.Extensions.DependencyInjection;
 
 /// <summary>
-/// Provides registration helpers for ABP SqlSugar database contexts.
+/// 提供 ABP SqlSugar 数据库上下文的服务注册扩展方法。
 /// </summary>
 public static class AbpSqlSugarServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers a SqlSugar database context and its configured repositories.
+    /// 注册 SqlSugar 数据库上下文、上下文替换映射及其约定式仓储。
     /// </summary>
+    /// <typeparam name="TDbContext">要注册的数据库上下文类型。</typeparam>
+    /// <param name="services">应用服务集合。</param>
+    /// <param name="optionsBuilder">可选的数据库上下文注册选项配置委托，为 <c>null</c> 时不额外配置。</param>
+    /// <returns>应用服务集合，便于链式调用。</returns>
     public static IServiceCollection AddAbpSqlSugarDbContext<TDbContext>(
         this IServiceCollection services,
         Action<IAbpCommonDbContextRegistrationOptionsBuilder>? optionsBuilder = null
@@ -30,6 +34,7 @@ public static class AbpSqlSugarServiceCollectionExtensions
 
         var options = new AbpSqlSugarDbContextRegistrationOptions(typeof(TDbContext), services);
 
+        // 先从 ReplaceDbContext 特性收集替换声明，再交由 optionsBuilder 追加或调整。
         var replacedDbContextTypes = typeof(TDbContext)
             .GetCustomAttributes<ReplaceDbContextAttribute>(true)
             .SelectMany(x => x.ReplacedDbContextTypes)
@@ -45,6 +50,7 @@ public static class AbpSqlSugarServiceCollectionExtensions
 
         optionsBuilder?.Invoke(options);
 
+        // 被替换上下文的服务解析委托按当前租户侧动态路由到实际目标上下文，并同步保存替换映射供内部查询。
         foreach (var entry in options.ReplacedDbContextTypes)
         {
             var originalDbContextType = entry.Key.Type;
@@ -115,6 +121,7 @@ public static class AbpSqlSugarServiceCollectionExtensions
         {
             var replacementType = dbContextType;
 
+            // 沿替换链解析到最终类型；命中原始类型说明存在循环替换，立即抛出异常。
             while (true)
             {
                 var foundType = DbContextReplacements.LastOrDefault(x =>

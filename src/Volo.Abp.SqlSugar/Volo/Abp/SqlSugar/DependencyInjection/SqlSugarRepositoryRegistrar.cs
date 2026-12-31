@@ -9,14 +9,15 @@ using Volo.Abp.Domain.Repositories.SqlSugar;
 namespace Volo.Abp.SqlSugar.DependencyInjection;
 
 /// <summary>
-/// Registers conventional SqlSugar repositories for a database context.
+/// 为数据库上下文注册约定式 SqlSugar 仓储。
 /// </summary>
 public class SqlSugarRepositoryRegistrar
     : RepositoryRegistrarBase<AbpSqlSugarDbContextRegistrationOptions>
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="SqlSugarRepositoryRegistrar"/> class.
+    /// 初始化 <see cref="SqlSugarRepositoryRegistrar"/> 的新实例。
     /// </summary>
+    /// <param name="options">数据库上下文注册选项。</param>
     public SqlSugarRepositoryRegistrar(AbpSqlSugarDbContextRegistrationOptions options)
         : base(options) { }
 
@@ -27,10 +28,9 @@ public class SqlSugarRepositoryRegistrar
             nameof(IAbpSqlSugarDbContext.GetEntityTypes)
         );
 
-        // The base implementation only scans attributes, so it can be evaluated without constructing
-        // the context. An override may return an explicit, cross-assembly entity list; invoke that
-        // override only when a public parameterless constructor makes construction side-effect free
-        // with respect to DI. Registration must never request a UOW or create a SqlSugarClient.
+        // 基类默认实现仅扫描特性，无需实例化上下文即可执行；子类可能重写为跨程序集显式列表，
+        // 仅在具有公共无参构造函数（不依赖 DI、无副作用）时才允许实例化调用，
+        // 注册阶段严禁解析 UOW 或创建 SqlSugar 客户端。
         if (
             getEntityTypesMethod?.DeclaringType != typeof(AbpSqlSugarDbContext)
             && dbContextType.GetConstructor(Type.EmptyTypes) != null
@@ -44,8 +44,10 @@ public class SqlSugarRepositoryRegistrar
     }
 
     /// <summary>
-    /// Applies the default entity discovery convention without constructing a database context.
+    /// 在不实例化数据库上下文的前提下，按默认约定扫描实体类型。
     /// </summary>
+    /// <param name="dbContextType">数据库上下文类型，用于定位所在程序集。</param>
+    /// <returns>程序集中同时实现 <see cref="IEntity"/> 且标注 <see cref="SugarTable"/> 的非抽象类集合。</returns>
     protected virtual IEnumerable<Type> ScanEntityTypes(Type dbContextType)
     {
         return dbContextType

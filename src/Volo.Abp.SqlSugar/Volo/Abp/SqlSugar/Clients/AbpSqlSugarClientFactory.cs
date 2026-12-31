@@ -5,19 +5,23 @@ using Volo.Abp.DependencyInjection;
 namespace Volo.Abp.SqlSugar.Clients;
 
 /// <summary>
-/// Creates SqlSugar clients with either independent connections or connections and
-/// transactions supplied by the current unit of work.
+/// 创建 SqlSugar 客户端，支持独立连接或复用当前单位工作（UOW）提供的共享连接与事务。
 /// </summary>
 public class AbpSqlSugarClientFactory : IAbpSqlSugarClientFactory, ITransientDependency
 {
     /// <summary>
-    /// Creates and configures a SqlSugar client for the specified logical context.
+    /// 为指定的逻辑数据库上下文创建并配置 SqlSugar 客户端。
     /// </summary>
+    /// <param name="creationContext">包含连接串、配置标识及可选共享连接/事务的创建上下文。</param>
+    /// <param name="dbContext">提供数据库类型与连接配置钩子的逻辑数据库上下文。</param>
+    /// <returns>异步任务，完成后返回已配置的 SqlSugar 客户端。</returns>
     public virtual Task<SqlSugarClient> CreateAsync(
         SqlSugarDbContextCreationContext creationContext,
         IAbpSqlSugarDbContext dbContext
     )
     {
+        // 关闭自动释放连接（IsAutoCloseConnection = false），连接生命周期交由 UOW 统一控制；
+        // ConfigId 取自创建上下文，保证 SqlSugar 内部配置缓存按逻辑库正确隔离。
         var config = new ConnectionConfig
         {
             ConfigId = creationContext.ConfigId,
@@ -32,6 +36,7 @@ public class AbpSqlSugarClientFactory : IAbpSqlSugarClientFactory, ITransientDep
 
         var client = new SqlSugarClient(config);
 
+        // 存在外部连接时直接接管底层连接，使当前客户端参与外层 UOW 已开启的事务。
         if (creationContext.ExistingConnection != null)
         {
             client.Ado.Connection = creationContext.ExistingConnection;

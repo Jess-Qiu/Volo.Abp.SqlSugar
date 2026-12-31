@@ -32,17 +32,20 @@ public interface IAbpSqlSugarDbContext
     DbType DbType { get; }
 
     /// <summary>
-    /// 该上下文管理的实体类型集合，用于默认仓储注册。
+    /// 获取该上下文管理的实体类型集合，用于默认仓储注册。
     /// </summary>
+    /// <returns>实体类型列表，可能为空集合。</returns>
     IReadOnlyList<Type> GetEntityTypes();
 
     /// <summary>
     /// 在 client 创建前补充连接配置（MoreSettings、ConfigureExternalServices、AopEvents 等）。
     /// </summary>
+    /// <param name="config">待配置的 SqlSugar 连接配置。</param>
     void ConfigureConnection(ConnectionConfig config);
 
     /// <summary>
     /// client 创建完成后的钩子（安装 AOP、初始化 CodeFirst 等）。
     /// </summary>
+    /// <param name="client">已创建的 SqlSugar 客户端。</param>
     void OnClientCreated(SqlSugarClient client);
 }
