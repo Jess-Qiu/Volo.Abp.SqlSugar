@@ -68,6 +68,6 @@ dotnet run --project example/Volo.Abp.SqlSugar.Example/Volo.Abp.SqlSugar.Example
 
 ## 注意事项
 
-- 本示例使用 Sqlite；其他数据库方言（共享事务、`IS NULL`、批量与并发 SQL）请按 `docs/sqlsugar/` 各篇「验证要点」实测后再用于生产。
+- 本示例使用 Sqlite；其他数据库方言（共享事务、`IS NULL`、批量与并发 SQL）请按 [核心能力适配文档](../../docs/README.md#0-文档导航按目录分类) 各篇「验证清单」实测后再用于生产。
 - 已知未覆盖：实体分布式事件自动写 Outbox 的端到端路径；Outbox/Inbox 的 API 级用法见 `test/Volo.Abp.SqlSugar.Tests/DistributedEvents`。
-- 设计与边界说明见 `docs/sqlsugar/README.md`（含能力对照表与实现现状）；集成测试（35 用例）见 `test/Volo.Abp.SqlSugar.Tests`。
+- 首次接入与配置说明见 [使用指南](../../docs/guide/README.md)；设计蓝图与能力对照见 [架构与落地总览](../../docs/README.md)；集成测试（42 用例）见 `test/Volo.Abp.SqlSugar.Tests`。

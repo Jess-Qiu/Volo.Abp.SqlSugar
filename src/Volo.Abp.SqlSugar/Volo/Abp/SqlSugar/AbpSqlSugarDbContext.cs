@@ -58,7 +58,7 @@ public abstract class AbpSqlSugarDbContext : IAbpSqlSugarDbContext, ITransientDe
     public virtual void ConfigureConnection(ConnectionConfig config)
     {
         // 过滤条件由适配层显式拼接，禁止 SqlSugar 在 UPDATE/DELETE 上隐式附加全局过滤器，
-        // 详见 docs/sqlsugar/03-soft-delete.md。
+        // 详见 docs/features/03-soft-delete.md。
         config.MoreSettings.IsAutoUpdateQueryFilter = false;
         config.MoreSettings.IsAutoDeleteQueryFilter = false;
     }

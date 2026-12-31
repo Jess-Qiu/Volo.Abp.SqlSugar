@@ -89,7 +89,7 @@ public class SqlSugarRepositoryFilterer : ISqlSugarRepositoryFilterer, ITransien
         where TEntity : class, IEntity
     {
         // 通过 Expression.Convert 将实体参数显式转换为 ISoftDelete 接口再取属性，兼容显式接口实现；
-        // 若目标数据库无法翻译接口转换（参见 docs/sqlsugar/03-soft-delete.md §4.1），
+        // 若目标数据库无法翻译接口转换（参见 docs/features/03-soft-delete.md §4.1），
         // 子类需重写为具体类的 IsDeleted 属性表达式或改用原生 Where 条件。
         var parameter = Expression.Parameter(typeof(TEntity), "e");
         var body = Expression.Equal(

@@ -4,16 +4,28 @@
 >
 > 本文档是**实施蓝图**：所有 ABP 侧接口签名来自 `D:/Development/repo/abp/framework` 源码，所有 SqlSugar 侧 API 来自 `D:/Development/repo/Orm/SqlSugar` 源码（`Src/Asp.NetCore2/SqlSugar`，包版本 `5.1.4.222`，`netstandard2.1`）。文档中的 C# 代码为**关键骨架**，标注了需要补全与需要实测验证的位置，不是可直接编译交付的完整实现。
 
-## 0. 文档导航
+## 0. 文档导航（按目录分类）
+
+### 使用指南（`docs/guide/` 子目录）
+
+| 文件 | 适用对象 | 内容 |
+|---|---|---|
+| [guide/README.md](guide/README.md) | 首次使用本项目的开发者与日常开发者 | 按主题拆分的 8 篇使用指南总目录（项目简介、安装步骤、核心功能模块、配置项、常见流程与示例、命令行与接口调用、常见问题排查、版本与变更记录），含各篇范围说明与分角色阅读路线 |
+
+### 架构与落地总览（本文件，`docs/README.md`）
+
+本文件下半部分（第 1~7 节）为**设计蓝图与架构总览**，包含总体结论、与 EF Core 实现的能力对照、新增类型总览、全局架构调用链、实施顺序与验证清单。
+
+### 核心能力适配详解（`docs/features/` 子目录）
 
 | 文件 | 主题 | 核心问题 |
 |---|---|---|
-| [01-unit-of-work.md](01-unit-of-work.md) | 工作单元与事务 | SqlSugarClient 如何纳入 ABP UOW；无 SaveChanges 时 `CompleteAsync` 的语义；跨上下文事务共享 |
-| [02-repository.md](02-repository.md) | 仓储 | `IRepository<,>` 全契约映射；`ISugarQueryable` 不是 `IQueryable` 的适配方案；异步查询提供器 |
-| [03-soft-delete.md](03-soft-delete.md) | 软删除 | `ISoftDelete` 过滤、删除改更新、硬删除通道、与 SqlSugar `IsLogic()` 的取舍 |
-| [04-multi-tenancy.md](04-multi-tenancy.md) | 多租户 | `IMultiTenant` 过滤、租户独立库连接串路由、与 SqlSugar `ITenant`/`[Tenant]` 的边界 |
-| [05-auditing.md](05-auditing.md) | 审计 | 审计属性赋值、GUID 主键、并发戳、实体变更历史（DiffLog） |
-| [06-domain-events.md](06-domain-events.md) | 领域事件 | 实体变更事件、聚合根领域事件的收集与延迟发布、Outbox/Inbox、与 UOW 提交的时序 |
+| [features/01-unit-of-work.md](features/01-unit-of-work.md) | 工作单元与事务 | SqlSugarClient 如何纳入 ABP UOW；无 SaveChanges 时 `CompleteAsync` 的语义；跨上下文事务共享 |
+| [features/02-repository.md](features/02-repository.md) | 仓储 | `IRepository<,>` 全契约映射；`ISugarQueryable` 不是 `IQueryable` 的适配方案；异步查询提供器 |
+| [features/03-soft-delete.md](features/03-soft-delete.md) | 软删除 | `ISoftDelete` 过滤、删除改更新、硬删除通道、与 SqlSugar `IsLogic()` 的取舍 |
+| [features/04-multi-tenancy.md](features/04-multi-tenancy.md) | 多租户 | `IMultiTenant` 过滤、租户独立库连接串路由、与 SqlSugar `ITenant`/`[Tenant]` 的边界 |
+| [features/05-auditing.md](features/05-auditing.md) | 审计 | 审计属性赋值、GUID 主键、并发戳、实体变更历史（DiffLog） |
+| [features/06-domain-events.md](features/06-domain-events.md) | 领域事件 | 实体变更事件、聚合根领域事件的收集与延迟发布、Outbox/Inbox、与 UOW 提交的时序 |
 
 ## 1. 总体结论（先读这一段）
 

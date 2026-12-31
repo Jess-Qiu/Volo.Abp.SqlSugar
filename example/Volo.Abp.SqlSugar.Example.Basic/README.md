@@ -73,4 +73,4 @@ curl -s -X POST "$BASE/api/warehouses/rollback-demo-explicit" \
 
 ## 与 Full 示例的差异
 
-Basic 只覆盖「CRUD + UOW + 回滚」；多租户请求头、领域事件日志、乐观并发、Outbox/Inbox 见 `../Volo.Abp.SqlSugar.Example.Full/README.md`（端口 5102）。适配层设计与验证清单见 `docs/sqlsugar/`。
+Basic 只覆盖「CRUD + UOW + 回滚」；多租户请求头、领域事件日志、乐观并发、Outbox/Inbox 见 [Full 示例 README](../Volo.Abp.SqlSugar.Example.Full/README.md)（端口 5102）。接入步骤与接口说明见 [使用指南](../../docs/guide/README.md)，适配层设计见 [文档中心](../../docs/README.md)。
