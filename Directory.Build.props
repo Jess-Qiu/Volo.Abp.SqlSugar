@@ -15,7 +15,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace />
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <!-- 默认不生成 NuGet 包（测试与示例均为 false），主库在自己的 csproj 中显式开启 -->
+    <!-- 默认不生成 NuGet 包（测试与示例均为 false），主库与可打包扩展库在自己的 csproj 中显式开启 -->
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

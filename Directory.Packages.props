@@ -21,6 +21,7 @@
     <PackageVersion Include="Volo.Abp.Autofac" Version="$(AbpPackageVersion)" />
     <PackageVersion Include="Volo.Abp.Ddd.Domain" Version="$(AbpPackageVersion)" />
     <PackageVersion Include="Volo.Abp.Json" Version="$(AbpPackageVersion)" />
+    <PackageVersion Include="Volo.Abp.MultiTenancy" Version="$(AbpPackageVersion)" />
     <PackageVersion Include="Volo.Abp.Swashbuckle" Version="$(AbpPackageVersion)" />
     <PackageVersion Include="Volo.Abp.TestBase" Version="$(AbpPackageVersion)" />
 

@@ -16,5 +16,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Volo.Abp.SqlSugar\Volo.Abp.SqlSugar.csproj" />
+    <ProjectReference Include="..\..\src\Volo.Abp.SqlSugar.MultiTenancy\Volo.Abp.SqlSugar.MultiTenancy.csproj" />
   </ItemGroup>
 </Project>

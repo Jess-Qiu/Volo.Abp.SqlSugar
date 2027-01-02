@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 引入统一版本与 NuGet 包元数据 -->
+  <Import Project="..\..\common.props" />
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <WarningsAsErrors>Nullable</WarningsAsErrors>
+    <AssemblyName>Volo.Abp.SqlSugar.MultiTenancy</AssemblyName>
+    <PackageId>Volo.Abp.SqlSugar.MultiTenancy</PackageId>
+    <Description>基于 SqlSugar 持久化租户注册表的 ABP 多租户存储（ITenantStore）扩展，提供数据库驱动连接串路由、缓存与租户管理。</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None
+      Include="..\..\docs\logo\volo-abp-sqlsugar-nupkg-icon-plum-512.png"
+      Pack="true"
+      PackagePath="icon.png"
+    />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.MultiTenancy" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Volo.Abp.SqlSugar\Volo.Abp.SqlSugar.csproj" />
+  </ItemGroup>
+</Project>
