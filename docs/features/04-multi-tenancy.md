@@ -113,7 +113,8 @@ public class WmsDbContext : AbpSqlSugarDbContext
         new[] { typeof(Warehouse), typeof(InboundOrder), typeof(GlobalDict) };
 }
 
-// 3) 租户独立库：由 ABP 租户管理功能写入租户连接串，
+// 3) 租户独立库：由 ABP ITenantStore（配置节 Tenants、租户管理模块数据库或扩展包
+//    Volo.Abp.SqlSugar.MultiTenancy 的 SqlSugar 租户注册表）提供租户连接串，
 //    MultiTenantConnectionStringResolver 会在 ICurrentTenant 有值时返回租户库连接串。
 
 // 4) 推荐：租户过滤字段与索引

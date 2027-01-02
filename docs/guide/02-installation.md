@@ -12,7 +12,7 @@
 
 | 依赖 | 当前版本 | 说明 |
 |---|---|---|
-| `Volo.Abp.*`（Autofac / Ddd.Domain / Json / Swashbuckle / TestBase） | `10.7.1` | 由 `Directory.Packages.props` 的 `<AbpPackageVersion>` 统一驱动 |
+| `Volo.Abp.*`（Autofac / Ddd.Domain / Json / MultiTenancy / Swashbuckle / TestBase） | `10.7.1` | 由 `Directory.Packages.props` 的 `<AbpPackageVersion>` 统一驱动 |
 | `SqlSugarCore` | `5.1.4.222` | ORM 核心包 |
 | `Microsoft.Data.Sqlite` | `10.0.16` | 测试与示例使用的 Sqlite 驱动（与 .NET 10 对齐） |
 
@@ -32,12 +32,14 @@
    dotnet build Volo.Abp.SqlSugar.slnx
    ```
 
-3. 在你的业务项目中通过 `ProjectReference` 引用主库：
+3. 在你的业务项目中通过 `ProjectReference` 引用主库（如需数据库与配置文件合并的多租户存储，可同时引用扩展库）：
 
    ```xml
    <!-- 你的业务项目.csproj -->
    <ItemGroup>
      <ProjectReference Include="path/to/Volo.Abp.SqlSugar/src/Volo.Abp.SqlSugar/Volo.Abp.SqlSugar.csproj" />
+     <!-- 可选：数据库驱动 ITenantStore（合并 appsettings Tenants 与租户表） -->
+     <ProjectReference Include="path/to/Volo.Abp.SqlSugar/src/Volo.Abp.SqlSugar.MultiTenancy/Volo.Abp.SqlSugar.MultiTenancy.csproj" />
    </ItemGroup>
    ```
 
@@ -50,30 +52,33 @@
 
 ### 2.4 方式二：NuGet 包引用
 
-当前仓库的 NuGet 包（`Volo.Abp.SqlSugar`）尚未发布到公共 NuGet 源，本地集成有两种做法：
+当前仓库有两个可打包项目（`Volo.Abp.SqlSugar` 主库与可选扩展库 `Volo.Abp.SqlSugar.MultiTenancy`），尚未发布到公共 NuGet 源，本地集成有两种做法：
 
 **（A）本地打包成 `.nupkg` 使用**
 
-1. 在主库根目录执行打包：
+1. 在仓库根目录执行打包（按需保留主库或两个都打包）：
 
    ```bash
    dotnet pack src/Volo.Abp.SqlSugar/Volo.Abp.SqlSugar.csproj -c Release
+   dotnet pack src/Volo.Abp.SqlSugar.MultiTenancy/Volo.Abp.SqlSugar.MultiTenancy.csproj -c Release
    ```
 
-   产物默认输出在 `src/Volo.Abp.SqlSugar/bin/Release/Volo.Abp.SqlSugar.1.0.0.nupkg`。
+   产物默认分别输出在各自项目的 `bin/Release/` 目录（如 `Volo.Abp.SqlSugar.1.0.0.nupkg`、`Volo.Abp.SqlSugar.MultiTenancy.1.0.0.nupkg`）。
 
 2. 在业务项目的 `NuGet.Config` 中添加本地包目录为包源（或直接执行 `dotnet nuget add source <本地目录> -n local-sqlsugar`），然后在业务项目中引用：
 
    ```xml
    <ItemGroup>
      <PackageReference Include="Volo.Abp.SqlSugar" Version="1.0.0" />
+     <!-- 可选：仅在使用 SqlSugar ITenantStore 扩展时需要 -->
+     <PackageReference Include="Volo.Abp.SqlSugar.MultiTenancy" Version="1.0.0" />
      <PackageReference Include="Volo.Abp.Autofac" Version="10.7.1" />
    </ItemGroup>
    ```
 
 **（B）发布到公共源后标准引用**
 
-后续包发布到公共 NuGet 源后，直接执行 `dotnet add package Volo.Abp.SqlSugar` 即可。
+后续包发布到公共 NuGet 源后，直接执行 `dotnet add package Volo.Abp.SqlSugar`（按需加 `dotnet add package Volo.Abp.SqlSugar.MultiTenancy`）即可。
 
 ### 2.5 安装后自检
 
@@ -83,8 +88,4 @@
 dotnet test test/Volo.Abp.SqlSugar.Tests/Volo.Abp.SqlSugar.Tests.csproj
 ```
 
-预期输出：`失败: 0，通过: 42，已跳过: 0，总计: 42`。
-
----
-
-> [返回使用指南目录](./README.md) ｜ [← 上一篇：01 项目简介](./01-overview.md) ｜ [下一篇：03 核心功能模块 →](./03-core-modules.md)
+预期输出：`失败: 0`（全部通过；当前版本共 53 个测试）。

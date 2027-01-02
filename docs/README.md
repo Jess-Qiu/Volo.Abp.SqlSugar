@@ -69,6 +69,7 @@
 | 命名空间 | 类型 | 职责 |
 |---|---|---|
 | `Volo.Abp.SqlSugar` | `AbpSqlSugarModule` | 注册 provider、异步查询提供器、Outbox/Inbox |
+| `Volo.Abp.SqlSugar.MultiTenancy` | `AbpSqlSugarMultiTenancyModule`（可选扩展包） | 用 `SqlSugarTenantStore` 替换默认 `ITenantStore`，合并 `Tenants` 配置与数据库租户表并提供 CRUD、缓存与初始化器 |
 | `Volo.Abp.SqlSugar` | `IAbpSqlSugarDbContext` / `AbpSqlSugarDbContext` | 逻辑数据库上下文：连接串名、ConfigId、DbType、实体集合、过滤器与 AOP 配置 |
 | `Volo.Abp.SqlSugar` | `ISqlSugarDbContextProvider<TDbContext>` | 对仓储暴露 `GetDbContextAsync()` |
 | `Volo.Abp.SqlSugar.DependencyInjection` | `AbpSqlSugarDbContextRegistrationOptions`、`SqlSugarRepositoryRegistrar`、`AbpSqlSugarServiceCollectionExtensions.AddAbpSqlSugarDbContext` | 复用 `AbpCommonDbContextRegistrationOptions` 的注册体系 |

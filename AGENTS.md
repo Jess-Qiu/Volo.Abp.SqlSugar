@@ -87,6 +87,7 @@ public async Task<TEntity?> FindAsync(
 ## 项目引用结构约定
 
 - **主库 `src/Volo.Abp.SqlSugar`**：通过 `PackageReference` 引用公共 NuGet 包（`SqlSugarCore`、`Volo.Abp.Autofac`、`Volo.Abp.Ddd.Domain`、`Volo.Abp.Json`），**不使用对 ABP/SqlSugar 源码的项目引用**。
+- **扩展库 `src/Volo.Abp.SqlSugar.MultiTenancy`**：通过 `ProjectReference` 引用主库源码项目、`PackageReference` 引用 `Volo.Abp.MultiTenancy`，同样不使用 ABP/SqlSugar 源码项目引用。
 - **测试与示例（消费方）**：通过 `ProjectReference` 引用主库源码项目；测试/界面基础设施（`Volo.Abp.TestBase`、`Volo.Abp.Swashbuckle`）与测试框架包通过 `PackageReference` 引用；示例项目间通过 `ProjectReference` 引用 `Example.Shared`。
 - 不直接复用 SqlSugar 自带的 `SugarUnitOfWork`、`SimpleClient<T>`、`ITenant`/`[Tenant]`、`IsLogic()` 逻辑删除来替代 ABP 实现，避免两套 UOW/多租户/软删除语义叠加。
 
@@ -95,14 +96,15 @@ public async Task<TEntity?> FindAsync(
 公共编译与打包属性放在根目录 `Directory.Build.props`；项目版本号与 NuGet 包元数据集中放在根目录 `common.props`，由可打包项目的 `.csproj` 通过 `<Import Project="..\..\common.props" />` 引入（各 `.csproj` 不重复声明）：
 
 - 公共编译项：`TargetFramework=net10.0`、`LangVersion=latest`、`Nullable=enable`、空 `RootNamespace`、`NoWarn=$(NoWarn);CS1591`（在 `Directory.Build.props`）。
-- 打包默认：`<IsPackable>false</IsPackable>`（在 `Directory.Build.props`），仅主库在自己的 `.csproj` 中显式 `<IsPackable>true</IsPackable>` 覆写并导入 `common.props`。
+- 打包默认：`<IsPackable>false</IsPackable>`（在 `Directory.Build.props`），主库与可打包扩展库（如 `Volo.Abp.SqlSugar.MultiTenancy`）在自己的 `.csproj` 中显式 `<IsPackable>true</IsPackable>` 覆写并导入 `common.props`。
 - 版本统一来源（在 `common.props`）：`VersionPrefix`（当前 `1.0.0`）+ `VersionSuffix` → `Version` → `AssemblyVersion` / `FileVersion` / `InformationalVersion` / `PackageVersion`（属性），派生为四段 `1.0.0.0`。各 `.csproj` 不声明任何版本属性。
 - NuGet 包元数据（在 `common.props`）：`Authors`、`Company`、`Copyright`、`Description`、`PackageTags`、`RepositoryUrl`、`RepositoryType`、`PackageLicenseExpression`、`PackageIcon`（包内图标路径，需由对应 `.csproj` 用 `<None ... Pack="true" PackagePath="..." />` 打入包内）；各 `.csproj` 如需覆盖，在 `<Import>` 之后声明同名属性即可。
 - 各 `.csproj` 只保留差异属性：
   - 主库：`IsPackable=true`、`WarningsAsErrors`（Nullable）、`AssemblyName`、`PackageId`、`GenerateDocumentationFile`；
+  - MultiTenancy 扩展库：与主库相同，另可在 `<Import>` 后覆盖 `Description`；
   - 测试：`GenerateRuntimeConfigurationFiles=true` 及追加 `NoWarn`（`$(NoWarn);CS0436`）；
   - 控制台示例：`OutputType=Exe`；
-  - Basic / Full / Shared：无 `<PropertyGroup>`，全部继承。
+  - Basic / Full / TenantStore / Shared：无 `<PropertyGroup>`，全部继承。
 
 > 注意区分：MSBuild 属性 `<PackageVersion>` 是「本项目打包版本」，由 `Directory.Build.props` 管理；`<PackageVersion Include/Update="包名" Version="..."/>` 是「NuGet 依赖包版本项」，属于 CPM 规范，**必须**放在 `Directory.Packages.props` 中，移到 `Directory.Build.props` 会导致 NU1010 还原失败。
 

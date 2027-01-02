@@ -11,7 +11,7 @@
 - **工作单元（UOW）与事务**：`SqlSugarClient` 纳入 ABP UOW 管理，同一 UOW 内复用上下文与共享事务；写操作即时执行 SQL，一致性由事务提交/回滚保证。支持细节见 [docs/features/01-unit-of-work.md](docs/features/01-unit-of-work.md)。
 - **仓储与受限 LINQ**：完整实现 `IRepository<TEntity, TKey>` 契约，提供 `ISugarQueryable` 到 `IQueryable` 的白名单适配器与异步查询提供器（`IAsyncQueryableProvider`）。见 [docs/features/02-repository.md](docs/features/02-repository.md)。
 - **软删除与数据过滤**：支持 `ISoftDelete` 查询过滤、`DeleteAsync` 删除改更新、`DeleteDirectAsync` 物理删除及 `IDataFilter.Disable<T>()` 作用域控制。见 [docs/features/03-soft-delete.md](docs/features/03-soft-delete.md)。
-- **多租户**：支持 `IMultiTenant` 查询隔离及基于连接串解析的多租户数据库路由。见 [docs/features/04-multi-tenancy.md](docs/features/04-multi-tenancy.md)。
+- **多租户**：支持 `IMultiTenant` 查询隔离及基于连接串解析的多租户数据库路由。见 [docs/features/04-multi-tenancy.md](docs/features/04-multi-tenancy.md)。可选扩展包 `Volo.Abp.SqlSugar.MultiTenancy` 提供先读 `Tenants` JSON 配置、再叠加 SqlSugar 租户表（数据库覆盖冲突项）的合并式 `ITenantStore` 实现。
 - **审计与乐观并发**：自动赋值审计字段与 GUID 主键，基于 `ConcurrencyStamp` 的乐观并发校验（冲突抛 `AbpDbConcurrencyException`）。见 [docs/features/05-auditing.md](docs/features/05-auditing.md)。
 - **领域事件与事件盒（Outbox/Inbox）**：实体变更事件、聚合根领域事件的收集与 UOW 提交前延迟发布，以及基于 SqlSugar 表持久化的 Outbox / Inbox。见 [docs/features/06-domain-events.md](docs/features/06-domain-events.md)。
 
@@ -28,18 +28,20 @@
 Volo.Abp.SqlSugar/
 ├─ Volo.Abp.SqlSugar.slnx                     # 解决方案文件（支持 VS / Rider / dotnet CLI）
 ├─ Directory.Build.props                     # 公共编译与打包默认属性
-├─ common.props                              # 项目版本号与 NuGet 包元数据（主库 .csproj 导入）
+├─ common.props                              # 项目版本号与 NuGet 包元数据（可打包项目导入）
 ├─ Directory.Packages.props                  # NuGet 中央包版本管理（CPM）
 ├─ docs/                                     # 文档中心与架构总览，含 guide/ 使用指南与 features/ 各能力适配文档
 ├─ src/
-│  └─ Volo.Abp.SqlSugar/                     # 主库（NuGet 包：Volo.Abp.SqlSugar）
+│  ├─ Volo.Abp.SqlSugar/                     # 主库（NuGet 包：Volo.Abp.SqlSugar）
+│  └─ Volo.Abp.SqlSugar.MultiTenancy/        # 可选扩展库：基于 SqlSugar 租户表的 ITenantStore Provider
 ├─ test/
 │  └─ Volo.Abp.SqlSugar.Tests/               # 基于 xUnit + Shouldly + Sqlite 的集成测试
 └─ example/
    ├─ Volo.Abp.SqlSugar.Example.Shared/      # 示例共享实体与应用服务
    ├─ Volo.Abp.SqlSugar.Example/             # 控制台示例
    ├─ Volo.Abp.SqlSugar.Example.Basic/       # Web + Swagger 基础示例（端口 5101）
-   └─ Volo.Abp.SqlSugar.Example.Full/        # Web + Swagger 完整示例（端口 5102，含多租户/事件盒）
+   ├─ Volo.Abp.SqlSugar.Example.Full/        # Web + Swagger 完整示例（端口 5102，含多租户/事件盒）
+   └─ Volo.Abp.SqlSugar.Example.TenantStore/ # Web + Swagger 数据库驱动多租户 Provider 示例（端口 5103）
 ```
 
 ## 构建、测试与运行
@@ -55,6 +57,7 @@ dotnet test test/Volo.Abp.SqlSugar.Tests/Volo.Abp.SqlSugar.Tests.csproj
 dotnet run --project example/Volo.Abp.SqlSugar.Example/Volo.Abp.SqlSugar.Example.csproj
 dotnet run --project example/Volo.Abp.SqlSugar.Example.Basic/Volo.Abp.SqlSugar.Example.Basic.csproj
 dotnet run --project example/Volo.Abp.SqlSugar.Example.Full/Volo.Abp.SqlSugar.Example.Full.csproj
+dotnet run --project example/Volo.Abp.SqlSugar.Example.TenantStore/Volo.Abp.SqlSugar.Example.TenantStore.csproj
 ```
 
 ## 开发约定

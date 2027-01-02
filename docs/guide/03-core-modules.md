@@ -82,6 +82,7 @@
 - **独立数据库路由**：连接串由 ABP `IConnectionStringResolver.ResolveAsync(connectionStringName)` 解析（内部结合 `ICurrentTenant` 与 `ITenantStore`）。为某租户配置了专属连接串时，该租户自动使用该连接串；未配置时回退默认连接串（共享库）。
 - 缓存与事务按连接串哈希隔离，不同租户库自然使用不同的 `SqlSugarClient` 与独立事务。
 - 若上下文上的表属于全局共享表（不按租户分库），可在上下文类上标记 `[IgnoreMultiTenancy]`，连接串解析会强制在宿主身份下进行，避免被路由到租户独立库。
+- **可选扩展模块 `AbpSqlSugarMultiTenancyModule`（`Volo.Abp.SqlSugar.MultiTenancy` 包）**：将默认 `ITenantStore` 替换为 `SqlSugarTenantStore`，先读 `appsettings.json` 的 `Tenants` 节，再叠加宿主库 `AbpSqlSugarTenants` 表（同 Id 或规范化名称冲突时数据库覆盖配置）；支持合并快照缓存、`appsettings` 热更新自动失效和 `SqlSugarTenantManager` 数据库侧 CRUD。完整配置与合并规则见 [04 主要配置项 §4.1.1](04-configuration.md)。
 
 ### 3.7 审计、主键与乐观并发
 
