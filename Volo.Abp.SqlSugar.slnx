@@ -9,6 +9,7 @@
     <Project Path="example/Volo.Abp.SqlSugar.Example.Full/Volo.Abp.SqlSugar.Example.Full.csproj" />
     <Project Path="example/Volo.Abp.SqlSugar.Example.Shared/Volo.Abp.SqlSugar.Example.Shared.csproj" />
     <Project Path="example/Volo.Abp.SqlSugar.Example/Volo.Abp.SqlSugar.Example.csproj" />
+    <Project Path="example/Volo.Abp.SqlSugar.Example.TenantStore/Volo.Abp.SqlSugar.Example.TenantStore.csproj" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/Volo.Abp.SqlSugar.Tests/Volo.Abp.SqlSugar.Tests.csproj" />
@@ -19,4 +20,5 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="src/Volo.Abp.SqlSugar/Volo.Abp.SqlSugar.csproj" />
+  <Project Path="src/Volo.Abp.SqlSugar.MultiTenancy/Volo.Abp.SqlSugar.MultiTenancy.csproj" />
 </Solution>
