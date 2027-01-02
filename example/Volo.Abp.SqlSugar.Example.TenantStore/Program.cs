@@ -2,11 +2,16 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Volo.Abp;
 using Volo.Abp.Autofac;
 using Volo.Abp.SqlSugar.Example.TenantStore;
+using Volo.Abp.SqlSugar.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// 内置 SQL 执行前日志默认为 Debug 级别，显式为该日志类别放行 Debug 以便在控制台完整看到执行前后记录。
+builder.Logging.AddFilter(AbpSqlSugarSqlLoggingInstaller.LoggerCategoryName, LogLevel.Debug);
 
 // ABP 的 UOW 与方法拦截依赖 Autofac 容器。
 builder.Host.UseAutofac();

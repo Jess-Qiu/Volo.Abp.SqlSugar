@@ -138,6 +138,8 @@ AuditingManager.Current.Log.EntityChanges.Add(...)
 - 安装回调时用 `+=` 追加而非覆盖（`ConnectionConfig.AopEvents` 是普通委托字段，覆盖会抹掉应用自己的 SQL 日志）。
 - 多数据库（多 ConnectionConfig）需要分别为每个配置安装。
 
+> 内置 SQL 日志（`AbpSqlSugarSqlLoggingOptions`）只拦截 SQL 命令级的 `OnLogExecuting`/`OnLogExecuted`/`OnError`，通过 `+=` 追加且默认关闭；它与本节实体级审计、`DataExecuting` 和 `OnDiffLogEvent` 相互独立，可并存而不会互相覆盖。配置方式见 `docs/guide/04-configuration.md` §4.5。
+
 ## 7. 事务与生命周期
 
 - 审计赋值发生在 SQL 之前、UOW 事务之内；并发冲突抛异常 → UOW 回滚，本 UOW 其他写入一并回滚。

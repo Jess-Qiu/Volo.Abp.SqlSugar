@@ -4,6 +4,7 @@ using Volo.Abp.Domain;
 using Volo.Abp.Modularity;
 using Volo.Abp.SqlSugar.Clients;
 using Volo.Abp.SqlSugar.DistributedEvents;
+using Volo.Abp.SqlSugar.Logging;
 using Volo.Abp.Uow.SqlSugar;
 
 namespace Volo.Abp.SqlSugar;
@@ -27,6 +28,11 @@ public class AbpSqlSugarModule : AbpModule
         );
 
         context.Services.TryAddTransient<IAbpSqlSugarClientFactory, AbpSqlSugarClientFactory>();
+        context.Services.TryAddSingleton<
+            IAbpSqlSugarSqlLoggingInstaller,
+            AbpSqlSugarSqlLoggingInstaller
+        >();
+        context.Services.Configure<AbpSqlSugarSqlLoggingOptions>(_ => { });
 
         context.Services.ConfigureSqlSugarEventBoxes();
     }

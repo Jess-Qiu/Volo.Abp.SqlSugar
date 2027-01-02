@@ -87,6 +87,7 @@ public class MyAppModule : AbpModule
 - `IsAutoCloseConnection = false`：连接不随单条 SQL 自动关闭，生命周期由 UOW 统一管理并在 UOW 结束时释放。
 - `IsDisableMasterSlaveSeparation = true`：UOW 内读写强制走主库，避免读写分离下读不到当前事务未提交数据。
 - `MoreSettings.IsAutoUpdateQueryFilter = false`、`IsAutoDeleteQueryFilter = false`：禁止 SqlSugar 在 UPDATE/DELETE 语句上隐式叠加全局 QueryFilter（过滤统一由 `SqlSugarRepositoryFilterer` 显式拼接）。
+- 在 `OnClientCreated` 之后通过 `IAbpSqlSugarSqlLoggingInstaller` 以 `+=` 追加 AOP SQL 日志回调（默认关闭，见 §4.5；不会覆盖宿主自定义回调）。
 
 ### 4.4 事件盒（Outbox / Inbox）配置
 
@@ -116,6 +117,90 @@ context.Services.Configure<AbpDistributedEventBusOptions>(options =>
 | `DatabaseName`（由 `UseSqlSugar` 自动设置） | 自动设为 `TDbContext` 的 `[ConnectionStringName]` 连接串名，确保事件盒与业务数据落同一个数据库，支持同一 UOW 事务 |
 | `IsSendingEnabled`（Outbox） | 后台发送器开关；生产环境通常保持默认 `true`，演示环境若要手动查看/删除可设为 `false` |
 | `IsProcessingEnabled`（Inbox） | 后台消费器开关；含义同上 |
+
+### 4.5 SqlSugar AOP SQL 日志
+
+主库内置了基于 SqlSugar AOP 的 SQL 日志组件（`Volo.Abp.SqlSugar.Logging` 命名空间），默认关闭，**只支持代码 `Configure` 配置，不读取 `appsettings.json`**。
+
+只需配置四项选项：
+
+| 选项 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `IsEnabled` | `bool` | `false` | 是否启用 SQL 日志；回调执行时实时判断，运行期修改立即生效 |
+| `ExecutingLogLevel` | `LogLevel` | `Debug` | SQL 执行前（`OnLogExecuting`）日志级别 |
+| `ExecutedLogLevel` | `LogLevel` | `Information` | SQL 执行完成（`OnLogExecuted`）日志级别，含执行耗时 |
+| `ErrorLogLevel` | `LogLevel` | `Error` | SQL 执行出错（`OnError`）日志级别，含异常对象、失败 SQL 与耗时 |
+
+**直接可用的代码配置**（写在模块 `ConfigureServices` 中）：
+
+```csharp
+using Microsoft.Extensions.Logging;
+using Volo.Abp.SqlSugar.Logging;
+
+context.Services.Configure<AbpSqlSugarSqlLoggingOptions>(options =>
+{
+    options.IsEnabled = true;
+    options.ExecutingLogLevel = LogLevel.Debug;
+    options.ExecutedLogLevel = LogLevel.Information;
+    options.ErrorLogLevel = LogLevel.Error;
+});
+```
+
+#### 拦截范围与日志内容
+
+- `OnLogExecuting`：SQL 文本、参数列表、`DbType`、`ConfigId`，并启动计时。
+- `OnLogExecuted`：SQL 文本、参数列表、`ElapsedMs`（毫秒）、与执行前关联的 `ExecutionId`。SqlSugar 此回调签名不带耗时，组件通过异步上下文栈配对计算。
+- `OnError`：失败 SQL（`ex.Sql` 或执行前记录的 SQL）、参数、`ElapsedMs`、异常消息与堆栈（作为异常对象传给 `ILogger`）。失败只记错误日志，不伪造“执行完成”日志，也不吞异常。
+- 日志类别固定为 `Volo.Abp.SqlSugar.SqlLogging`（常量 `AbpSqlSugarSqlLoggingInstaller.LoggerCategoryName`），使用 `ILogger` 结构化字段输出，**不输出连接串**。不拦截实体审计/差异回调（`DataExecuting`、`OnDiffLogEvent`）和读取器辅助回调。
+
+#### 内置参数脱敏与截断（固定规则，不额外占选项）
+
+- 参数名包含 `password`、`pwd`、`secret`、`token`、`connectionstring`、`accesskey`、`privatekey`、`credential`（不区分大小写）时，值输出为 `***`。
+- 参数值超过 128 字符截断追加 `...`；SQL 超过 2000 字符同样截断；`byte[]` 只记字节数；`null` 参数安全输出。
+- 如果 SQL 是用字符串拼接的，敏感字面值会直接出现在 SQL 文本里而无法按参数名识别；请始终使用参数化查询。
+
+#### 输出目标：控制台与文件
+
+**控制台**：ASP.NET Core `WebApplication.CreateBuilder` 默认已注册 Console Provider。注意 AOP 选项里的 `ExecutingLogLevel = Debug` 只决定传给 `ILogger` 的级别，最终是否打印由宿主日志过滤规则决定。默认宿主最小级别通常是 `Information`，想看到执行前 Debug 日志，在 `Program.cs` 加一行代码过滤放行即可（不需要改 `appsettings.json`）：
+
+```csharp
+builder.Logging.AddFilter("Volo.Abp.SqlSugar.SqlLogging", LogLevel.Debug);
+```
+
+不想看执行前明细时去掉这行即可，控制台只显示“执行后（含耗时）”和“出错”。
+
+**文件**：主库不捆绑任何文件日志包，文件输出通过标准 `ILogger` Provider 接入。以 Serilog 为例，消费方先安装 `Serilog.Extensions.Hosting` 和 `Serilog.Sinks.File` 包，然后在 `Program.cs` 配置（同样纯代码，无需 `appsettings.json`）：
+
+```csharp
+using Serilog;
+using Serilog.Events;
+using Serilog.Extensions.Hosting;
+
+builder.Host.UseSerilog((_, _, cfg) => cfg
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Volo.Abp.SqlSugar.SqlLogging", LogEventLevel.Debug)
+    .WriteTo.Console()
+    .WriteTo.File(
+        "Logs/sql-.log",
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 14
+    ));
+```
+
+上述配置会同时写控制台与按天滚动的文件（保留最近 14 个文件），SQL 日志因类别覆盖配置而以 Debug 级别进入文件。
+
+#### 覆盖范围与使用边界
+
+- **已自动覆盖**：主库 `AbpSqlSugarClientFactory` 创建的 UOW 业务客户端，以及 `Volo.Abp.SqlSugar.MultiTenancy` 的 `SqlSugarTenantClientFactory` 创建的租户注册表读写客户端。回调在 `OnClientCreated` 之后以 `+=` 追加，同一 `ConnectionConfig` 不会重复安装。
+- **不自动覆盖**：代码里手工 `new SqlSugarClient(...)` 的独立客户端（例如示例启动时用 `CodeFirst.InitTables` 建表的那个客户端）。如需让这些客户端也输出日志，注入 `IAbpSqlSugarSqlLoggingInstaller` 并对自建 `ConnectionConfig` 调 `Install(config)`：
+
+```csharp
+var config = new ConnectionConfig { DbType = DbType.Sqlite, ConnectionString = cs, AopEvents = new AopEvents() };
+installer.Install(config);
+using var client = new SqlSugarClient(config);
+```
+
+完整运行示例见 `example/Volo.Abp.SqlSugar.Example.TenantStore`（已在模块中按上面四行开启，`Program.cs` 放行 Debug，直接 `dotnet run` 调接口即可在控制台看到 SQL 日志）。
 
 ---
 

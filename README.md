@@ -14,6 +14,7 @@
 - **多租户**：支持 `IMultiTenant` 查询隔离及基于连接串解析的多租户数据库路由。见 [docs/features/04-multi-tenancy.md](docs/features/04-multi-tenancy.md)。可选扩展包 `Volo.Abp.SqlSugar.MultiTenancy` 提供先读 `Tenants` JSON 配置、再叠加 SqlSugar 租户表（数据库覆盖冲突项）的合并式 `ITenantStore` 实现。
 - **审计与乐观并发**：自动赋值审计字段与 GUID 主键，基于 `ConcurrencyStamp` 的乐观并发校验（冲突抛 `AbpDbConcurrencyException`）。见 [docs/features/05-auditing.md](docs/features/05-auditing.md)。
 - **领域事件与事件盒（Outbox/Inbox）**：实体变更事件、聚合根领域事件的收集与 UOW 提交前延迟发布，以及基于 SqlSugar 表持久化的 Outbox / Inbox。见 [docs/features/06-domain-events.md](docs/features/06-domain-events.md)。
+- **SqlSugar AOP SQL 日志**：默认关闭，代码配置四项选项即可通过 `ILogger` 输出 SQL 执行前、执行后耗时与异常日志，内置参数脱敏与截断。见 [配置文档 §4.5](docs/guide/04-configuration.md#45-sqlsugar-aop-sql-日志)。
 
 > 首次上手安装、配置、操作示例与常见问题排查见 [docs/guide/README.md 使用指南](docs/guide/README.md)；设计蓝图、与 EF Core 实现的能力对照及已知边界（如白名单 LINQ、不支持显式加载导航属性等）详见 [docs/README.md](docs/README.md)。
 

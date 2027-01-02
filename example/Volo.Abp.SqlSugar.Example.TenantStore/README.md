@@ -51,6 +51,11 @@ DB_A=$(curl -s "$BASE/api/tenant-records" | sed -n "s/.*\"id\":\"$A\"[^}]*\"Defa
 curl -s -X POST "$BASE/api/tenant-records" -H 'Content-Type: application/json' \
   -d "{\"id\":\"$C\",\"name\":\"tenant-config\",\"isActive\":true,\"connectionStrings\":{\"Default\":\"$DB_A\"}}"
 
+# SQL 日志演示：上述请求会触发业务库 UOW 客户端 SQL 与注册表独立客户端 SQL（日志类别 Volo.Abp.SqlSugar.SqlLogging）
+# 在控制台可看到执行前（Debug）、执行后含耗时（Information）、出错（Error）三类日志，参数值已脱敏和截断。
+curl -s -H "X-Tenant-Id: $A" "$BASE/api/tenant-context/current"
+curl -s "$BASE/api/tenant-records"
+
 # 再次访问 $C：连接串已切到 A 库（A 库种子行 TenantId 属于 A，按 C 过滤后 warehouseCount=0，恰好证明库已切换）
 curl -s -H "X-Tenant-Id: $C" "$BASE/api/tenant-context/current"
 

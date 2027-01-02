@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using SqlSugar;
 using Volo.Abp.DependencyInjection;
+using Volo.Abp.SqlSugar.Logging;
 
 namespace Volo.Abp.SqlSugar.Clients;
 
@@ -9,6 +10,17 @@ namespace Volo.Abp.SqlSugar.Clients;
 /// </summary>
 public class AbpSqlSugarClientFactory : IAbpSqlSugarClientFactory, ITransientDependency
 {
+    private readonly IAbpSqlSugarSqlLoggingInstaller? _sqlLoggingInstaller;
+
+    /// <summary>
+    /// 初始化 <see cref="AbpSqlSugarClientFactory" /> 类的新实例。
+    /// </summary>
+    /// <param name="sqlLoggingInstaller">SQL 日志 AOP 安装器；为空时不安装内置 SQL 日志。</param>
+    public AbpSqlSugarClientFactory(IAbpSqlSugarSqlLoggingInstaller? sqlLoggingInstaller = null)
+    {
+        _sqlLoggingInstaller = sqlLoggingInstaller;
+    }
+
     /// <summary>
     /// 为指定的逻辑数据库上下文创建并配置 SqlSugar 客户端。
     /// </summary>
@@ -53,6 +65,9 @@ public class AbpSqlSugarClientFactory : IAbpSqlSugarClientFactory, ITransientDep
         client.Ado.IsDisableMasterSlaveSeparation = true;
 
         dbContext.OnClientCreated(client);
+
+        // 在 OnClientCreated 之后追加日志回调，避免覆盖宿主在钩子里通过赋值方式配置的 AOP。
+        _sqlLoggingInstaller?.Install(client.CurrentConnectionConfig);
 
         return Task.FromResult(client);
     }

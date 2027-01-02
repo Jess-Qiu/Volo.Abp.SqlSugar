@@ -32,7 +32,7 @@
 | `GetEntityTypes()` | 扫描**当前上下文所在程序集**中带 `[SugarTable]` 且实现 `IEntity` 的非抽象类 | 实体在其他程序集（如共享项目），或需显式指定实体清单时（推荐显式返回列表） |
 | `Client` | UOW provider 注入的当前 `SqlSugarClient` | 不覆写；UOW 外访问会抛 `AbpException` |
 | `ConfigureConnection(ConnectionConfig)` | 设置 `MoreSettings.IsAutoUpdateQueryFilter = false`、`IsAutoDeleteQueryFilter = false` | 需要增加 `ConnectionConfig` 自定义连接参数（MoreSettings / 外部服务配置等）时，先 `base.ConfigureConnection(config)` |
-| `OnClientCreated(SqlSugarClient)` | 空实现 | 安装自定义 AOP 日志、CodeFirst 辅助初始化等（注意每个新 client 创建时调用） |
+| `OnClientCreated(SqlSugarClient)` | 空实现 | 安装自定义 AOP、CodeFirst 辅助初始化等（每个新 client 创建时调用）；内置 SQL 日志在该钩子之后以 `+=` 追加，不会覆盖这里用赋值方式配置的回调（见 `04-configuration.md` §4.5） |
 
 ### 3.4 仓储接口与 LINQ 白名单
 

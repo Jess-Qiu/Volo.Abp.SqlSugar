@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using SqlSugar;
@@ -12,6 +13,7 @@ using Volo.Abp.Data;
 using Volo.Abp.Modularity;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.MultiTenancy.ConfigurationStore;
+using Volo.Abp.SqlSugar.Logging;
 using Volo.Abp.SqlSugar.MultiTenancy;
 using Volo.Abp.Swashbuckle;
 
@@ -55,6 +57,14 @@ public class TenantStoreExampleModule : AbpModule
         context.Services.Configure<AbpDbConnectionOptions>(options =>
         {
             options.ConnectionStrings.Default = HostConnectionString;
+        });
+
+        context.Services.Configure<AbpSqlSugarSqlLoggingOptions>(options =>
+        {
+            options.IsEnabled = true;
+            options.ExecutingLogLevel = LogLevel.Debug;
+            options.ExecutedLogLevel = LogLevel.Information;
+            options.ErrorLogLevel = LogLevel.Error;
         });
 
         context.Services.Configure<AbpSqlSugarTenantStoreOptions>(options =>

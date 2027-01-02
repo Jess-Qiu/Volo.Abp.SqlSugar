@@ -5,6 +5,7 @@ using Volo.Abp;
 using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.MultiTenancy;
+using Volo.Abp.SqlSugar.Logging;
 
 namespace Volo.Abp.SqlSugar.MultiTenancy.Internal;
 
@@ -19,19 +20,23 @@ public class SqlSugarTenantClientFactory : ITransientDependency
 {
     private readonly AbpSqlSugarTenantStoreOptions _storeOptions;
     private readonly IOptionsMonitor<AbpDbConnectionOptions> _connectionOptions;
+    private readonly IAbpSqlSugarSqlLoggingInstaller? _sqlLoggingInstaller;
 
     /// <summary>
     /// 初始化 <see cref="SqlSugarTenantClientFactory"/> 类的新实例。
     /// </summary>
     /// <param name="storeOptions">多租户配置 Provider 的选项。</param>
     /// <param name="connectionOptions">ABP 数据库连接串选项监视器。</param>
+    /// <param name="sqlLoggingInstaller">SQL 日志 AOP 安装器；为空时不安装内置 SQL 日志。</param>
     public SqlSugarTenantClientFactory(
         IOptions<AbpSqlSugarTenantStoreOptions> storeOptions,
-        IOptionsMonitor<AbpDbConnectionOptions> connectionOptions
+        IOptionsMonitor<AbpDbConnectionOptions> connectionOptions,
+        IAbpSqlSugarSqlLoggingInstaller? sqlLoggingInstaller = null
     )
     {
         _storeOptions = storeOptions.Value;
         _connectionOptions = connectionOptions;
+        _sqlLoggingInstaller = sqlLoggingInstaller;
     }
 
     /// <summary>
@@ -60,15 +65,17 @@ public class SqlSugarTenantClientFactory : ITransientDependency
             );
         }
 
-        return new SqlSugarClient(
-            new ConnectionConfig
-            {
-                // 每个客户端独立 ConfigId，避免 SqlSugar 内部配置缓存跨连接复用。
-                ConfigId = $"AbpSqlSugarTenantStore-{Guid.NewGuid():N}",
-                DbType = _storeOptions.DbType,
-                ConnectionString = connectionString,
-                IsAutoCloseConnection = true,
-            }
-        );
+        var config = new ConnectionConfig
+        {
+            // 每个客户端独立 ConfigId，避免 SqlSugar 内部配置缓存跨连接复用。
+            ConfigId = $"AbpSqlSugarTenantStore-{Guid.NewGuid():N}",
+            DbType = _storeOptions.DbType,
+            ConnectionString = connectionString,
+            IsAutoCloseConnection = true,
+            AopEvents = new AopEvents(),
+        };
+        _sqlLoggingInstaller?.Install(config);
+
+        return new SqlSugarClient(config);
     }
 }
